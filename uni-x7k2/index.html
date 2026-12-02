@@ -56,9 +56,9 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
 @media (max-width:560px){.cal>div{min-height:60px;padding:3px}.ev{font-size:0!important;padding:0!important;height:6px}.sto{font-size:10px}}
 .hero{padding:8px 0 28px}.hero p{max-width:60ch;color:var(--mute);margin:8px 0 0;font-weight:700}
 .ev.story{border-color:var(--acc);background:transparent;border-left-style:dashed}.sl{margin:6px 0 0;padding:0;list-style:none}.sl li{padding:8px 0;border-top:1px solid var(--line);font-size:13px}.sl small{display:block;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
-.pv{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.14);padding:8px;display:flex;gap:8px;pointer-events:none;border-radius:4px}
-.pv figure{margin:0;width:112px}.pv img{display:block;width:112px;aspect-ratio:4/5;object-fit:cover}.pv figcaption{font-size:10px;line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
-.dthumb{display:block;width:140px;max-width:100%;aspect-ratio:4/5;object-fit:cover;margin:12px 0}
+.dthumb{display:block;width:96px;flex:none;aspect-ratio:4/5;object-fit:cover}
+.dl{list-style:none;margin:6px 0 16px;padding:0}.dl li{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.dl li>div{min-width:0}.dl small{display:block;margin:6px 0;color:var(--mute);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cal .has{cursor:pointer}.cal .has:hover{background:var(--soft)}.cal .has:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .cta{border:1px solid var(--line);padding:20px;margin-top:40px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
 .cta b{font-family:var(--disp);font-weight:400;font-size:20px}.cta span{color:var(--mute);font-size:13px}
 .pill.s-Agendar{color:var(--warn)}.s-Produção{color:var(--mute)}.ev.Agendar{border-color:var(--warn)}.ev.Produção{border-color:var(--mute)}
@@ -78,7 +78,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
  <div class="cal" id="grid"></div>
  <div class="legend"><span><i style="background:var(--ok)"></i>Publicado</span><span><i style="background:var(--info)"></i>Programado</span><span><i style="background:var(--mute)"></i>Em produção</span><span><i style="background:var(--warn)"></i>A reagendar</span><span><i style="background:var(--acc)"></i>Stories do dia</span></div>
  <div class="detail" id="det" hidden></div>
-<div class="pv" id="pv" hidden></div>
+
 </div>
 <div id="posts" hidden><div class="chips" id="filters" style="margin-bottom:16px"></div><div class="tbl"><table id="ptbl"></table></div></div>
 <div id="rel" hidden><h2 id="per"></h2><div class="kpis" id="kpis"></div><section><h2>Conteúdos mais vistos</h2><div class="tbl"><table id="top"></table></div></section></div>
@@ -104,21 +104,21 @@ function drawCal(){
  const first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
  for(let i=0;i<first;i++)g.append(el("div","out"));
  for(let d=1;d<=days;d++){const iso=mes+"-"+String(d).padStart(2,"0"),c=el("div",iso===HOJE?"today":"");c.append(el("span","d",d));
-  if(tipo!=="stories")D.posts.filter(p=>p.d===iso).forEach(p=>{const b=el("button","ev "+p.s,p.t);b.onclick=()=>show(p);c.append(b)});
-  const ss=D.stories.filter(s=>s.d===iso);if(tipo!=="posts"&&ss.length){const b=el("button","ev story",ss.length+(ss.length>1?" stories":" story"));b.onclick=()=>showS(iso,ss);c.append(b)}
-  const pubs=D.posts.filter(p=>p.d===iso&&D.thumbs[p.id]);
-  if(pubs.length&&tipo!=="stories"){c.onmouseenter=()=>pv(c,pubs);c.onmouseleave=()=>{$("pv").hidden=true}}
+  if(tipo!=="stories")D.posts.filter(p=>p.d===iso).forEach(p=>{c.append(el("span","ev "+p.s,p.t))});
+  const ss=D.stories.filter(s=>s.d===iso);if(tipo!=="posts"&&ss.length){c.append(el("span","ev story",ss.length+(ss.length>1?" stories":" story")))}
+  if(c.querySelector(".ev")){c.classList.add("has");c.tabIndex=0;c.setAttribute("role","button");c.setAttribute("aria-label","Abrir o dia "+d);c.onclick=()=>showDay(iso);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showDay(iso)}}}
   g.append(c)}
 }
-function pv(c,pubs){const e=$("pv");e.replaceChildren();pubs.forEach(p=>{const f=el("figure"),i=document.createElement("img");i.src=D.thumbs[p.id];i.alt=p.t;f.append(i,el("figcaption",null,p.t));e.append(f)});
- e.hidden=false;const r=c.getBoundingClientRect(),w=pubs.length*120+16;let x=Math.min(Math.max(8,r.left),window.innerWidth-w-8),y=r.bottom+6;if(y+190>window.innerHeight)y=Math.max(8,r.top-190);e.style.left=x+"px";e.style.top=y+"px"}
-function show(p){const e=$("det");e.hidden=false;e.replaceChildren();
- e.append(el("div","k",br(p.d)+" · "+p.f),el("h3",null,p.t),el("div","pill s-"+p.s,p.s));
- if(D.thumbs[p.id]){const i=el("img","dthumb");i.src=D.thumbs[p.id];i.alt=p.t;e.append(i)}
- if(p.txt&&p.txt!=="Sem texto na arte."&&p.txt!=="só foto")e.append(el("div","k","Texto na arte"),el("p",null,p.txt));
- const a=link(p.ig,"Ver no Instagram");if(a){const l=el("p");l.append(a);e.append(l)}e.scrollIntoView({block:"nearest"})}
-function showS(iso,ss){const e=$("det");e.hidden=false;e.replaceChildren();e.append(el("div","k",br(iso)+" · stories"),el("h3",null,ss.length+(ss.length>1?" stories planejados":" story planejado")));
- const u=el("ul","sl");ss.forEach(s=>{const li=el("li",null,s.t+(s.tela?" ("+s.tela+")":""));if(s.txt)li.append(el("small",null,s.txt));u.append(li)});e.append(u);e.scrollIntoView({block:"nearest"})}
+function showDay(iso){const e=$("det");e.hidden=false;e.replaceChildren();
+ const ps=tipo==="stories"?[]:D.posts.filter(p=>p.d===iso),ss=tipo==="posts"?[]:D.stories.filter(s=>s.d===iso);
+ e.append(el("div","k",br(iso)),el("h3",null,ps.length+(ps.length===1?" publicação":" publicações")+" · "+ss.length+(ss.length===1?" story":" stories")));
+ if(ps.length){e.append(el("div","k","Publicações"));const u=el("ul","dl");ps.forEach(p=>{const li=el("li");
+  if(D.thumbs[p.id]){const i=el("img","dthumb");i.src=D.thumbs[p.id];i.alt=p.t;li.append(i)}
+  const b=el("div");b.append(el("b",null,p.t),el("div","pill s-"+p.s,p.f+" · "+({Agendar:"A reagendar",Produção:"Em produção"}[p.s]||p.s)));
+  if(p.txt&&p.txt!=="Sem texto na arte."&&p.txt!=="só foto")b.append(el("small",null,p.txt));
+  const a=link(p.ig,"Ver no Instagram");if(a){const l=el("div");l.append(a);b.append(l)}li.append(b);u.append(li)});e.append(u)}
+ if(ss.length){e.append(el("div","k","Stories"));const u=el("ul","sl");ss.forEach(s=>{const li=el("li",null,s.t+(s.tela?" ("+s.tela+")":""));if(s.txt)li.append(el("small",null,s.txt));u.append(li)});e.append(u)}
+ e.scrollIntoView({block:"nearest"})}
 const A=$("alerts");
 [[D.posts.filter(p=>p.s==="Publicado").length,"publicações no ar"],
  [D.posts.filter(p=>p.s==="Programado").length,"programadas"],
@@ -128,7 +128,7 @@ drawCal();
 let fp="Todas";
 function drawPosts(){const t=$("ptbl");t.replaceChildren();const h=t.insertRow();["Data","Formato","Tema","Situação",""].forEach(x=>h.append(Object.assign(document.createElement("th"),{textContent:x})));
  D.posts.filter(p=>fp==="Todas"||p.s===fp).forEach(p=>{const r=t.insertRow();[br(p.d),p.f,p.t].forEach((x,i)=>{const c=r.insertCell();c.textContent=x;if(i===2)c.className="w"});
-  r.insertCell().append(el("span","pill s-"+p.s,p.s));const l=r.insertCell();const a=link(p.ig,"Instagram");if(a)l.append(a)});
+  r.insertCell().append(el("span","pill s-"+p.s,{Agendar:"A reagendar",Produção:"Em produção"}[p.s]||p.s));const l=r.insertCell();const a=link(p.ig,"Instagram");if(a)l.append(a)});
  $("filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===fp))}
 ["Todas","Publicado","Programado","Produção","Agendar"].forEach(k=>{const b=el("button","chip",{Produção:"Em produção",Agendar:"A reagendar"}[k]||k);b.dataset.f=k;b.onclick=()=>{fp=k;drawPosts()};$("filters").append(b)});drawPosts();
 $("per").textContent=D.per;
