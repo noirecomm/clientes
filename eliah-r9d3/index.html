@@ -80,7 +80,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
  <div class="detail" id="det" hidden></div>
 
 </div>
-<div id="posts" hidden><div class="chips" id="filters" style="margin-bottom:16px"></div><div class="tbl"><table id="ptbl"></table></div></div>
+<div id="posts" hidden><div class="chips" id="sub" style="margin-bottom:14px"></div><div id="psec"><div class="chips" id="filters" style="margin-bottom:16px"></div><div class="tbl"><table id="ptbl"></table></div></div><div id="ssec" hidden><div class="chips" id="sfilters" style="margin-bottom:16px"></div><div class="tbl"><table id="stbl"></table></div></div></div>
 <div id="rel" hidden><div class="chips" id="mfilt" style="margin-bottom:22px"></div><h2 id="per"></h2><div class="kpis" id="kpis"></div><section><h2>Visualizações por dia</h2><svg id="ch" viewBox="0 0 700 220" style="width:100%;height:auto;display:block" role="img" aria-label="Visualizações por dia no Instagram"></svg></section><section id="topsec"><h2>Conteúdos em destaque</h2><div class="tbl"><table id="top"></table></div></section></div>
 <div class="cta"><div><b>Quer um painel assim para o seu restaurante?</b><br><span>A Noiré planeja, produz e acompanha o conteúdo do seu perfil.</span></div><a href="https://www.instagram.com/noire.comm/" target="_blank" rel="noopener">@noire.comm no Instagram</a></div>
 <footer>Noiré Comunicação · atualizado em <span id="upd">02/12/2026 às 17:38</span> (horário de Brasília)</footer>
@@ -122,6 +122,17 @@ function showDay(iso){const e=$("det");e.hidden=false;e.replaceChildren();
 const A=$("alerts");
 [[D.posts.filter(p=>p.s==="Publicado").length,"posts publicados"],[D.posts.filter(p=>p.s!=="Publicado").length,"posts planejados"],[D.stories.filter(s=>s.pub).length,"stories publicados"],[D.stories.filter(s=>!s.pub).length,"stories planejados"],[D.posts.filter(p=>p.s==="Agendar").length,"reagendados"],[D.posts.filter(p=>p.d>=HOJE).length,"previstos daqui para frente"]].filter(([n,l])=>!(n===0&&l==="stories planejados")).forEach(([n,l])=>{const s=el("div","stat");s.append(el("b",null,n),el("span",null,l));A.append(s)});
 drawCal();
+let fs="Todos";
+function drawStories(){const t=$("stbl");t.replaceChildren();const h=t.insertRow();["Data","Story","Situação"].forEach(x=>h.append(Object.assign(document.createElement("th"),{textContent:x})));
+ const rows=[];const pubs={};D.stories.forEach(s=>{if(s.pub){pubs[s.d]=(pubs[s.d]||0)+1}else rows.push({d:s.d,t:s.t,x:s.tela||"",s:(s.d<HOJE?"Publicado":"Planejado")})});
+ Object.keys(pubs).forEach(d=>rows.push({d:d,t:pubs[d]+(pubs[d]>1?" stories publicados":" story publicado"),x:"",s:"Publicado"}));
+ rows.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ rows.filter(r=>fs==="Todos"||r.s===fs).forEach(r=>{const tr=t.insertRow();const a=tr.insertCell();a.textContent=br(r.d);const b=tr.insertCell();b.className="w";b.textContent=r.t;if(r.x){const sm=el("small",null,r.x);sm.style.display="block";b.append(sm)}tr.insertCell().append(el("span","pill s-"+(r.s==="Publicado"?"Publicado":"Programado"),r.s))});
+ $("sfilters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===fs))}
+["Todos","Planejado","Publicado"].forEach(k=>{const b=el("button","chip",k==="Todos"?"Todos":k+"s");b.dataset.f=k;b.onclick=()=>{fs=k;drawStories()};$("sfilters").append(b)});drawStories();
+let sub="posts";
+function drawSub(){$("psec").hidden=sub!=="posts";$("ssec").hidden=sub!=="stories";$("sub").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===sub))}
+[["posts","Posts de feed"],["stories","Stories"]].forEach(([k,l])=>{const b=el("button","chip",l);b.dataset.k=k;b.onclick=()=>{sub=k;drawSub()};$("sub").append(b)});drawSub();
 let fp="Todas";
 function drawPosts(){const t=$("ptbl");t.replaceChildren();const h=t.insertRow();["Data","Pilar","Tema do post","Situação",""].forEach(x=>h.append(Object.assign(document.createElement("th"),{textContent:x})));
  D.posts.filter(p=>fp==="Todas"||p.s===fp).forEach(p=>{const r=t.insertRow();[br(p.d),p.f2||"",p.t].forEach((x,i)=>{const c=r.insertCell();c.textContent=x;if(i===2)c.className="w"});
