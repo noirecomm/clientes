@@ -1,0 +1,128 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Noiré Área do Cliente</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: painel de cliente no estilo Noiré (branco, grafite, caixa-alta espaçada) com detalhes verde oliva e bege da marca Uni */
+:root{--bg:#fff;--fg:#282828;--mute:#808080;--line:#e4e4e2;--soft:#f6f5f1;--acc:#414d2e;--ok:#2f7d4f;--warn:#a86f12;--bad:#b3392f;--info:#3a5a8c;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--fg:#ececea;--mute:#9a9a9a;--line:#2c2c2c;--soft:#1e1e1e;--acc:#b9c79a;--ok:#5fbf86;--warn:#e0a84a;--bad:#e67a70;--info:#8fb0e6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151515;--fg:#ececea;--mute:#9a9a9a;--line:#2c2c2c;--soft:#1e1e1e;--acc:#b9c79a;--ok:#5fbf86;--warn:#e0a84a;--bad:#e67a70;--info:#8fb0e6;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:28px;font-weight:400;margin:4px 0;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin-bottom:20px}
+nav{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:28px;overflow-x:auto}
+nav button{all:unset;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:12px 0;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--fg);border-color:var(--acc)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:400;color:var(--mute);margin:0 0 14px}
+section{margin-bottom:40px}
+a{color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chip{all:unset;cursor:pointer;font-size:12px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
+.chip[aria-pressed="true"]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin-bottom:28px}
+.stat b{display:block;font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--mute)}
+.stat.bad b{color:var(--bad)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:96px;padding:6px;min-width:0}
+.cal .dow{min-height:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:8px 6px}
+.cal .d{font-size:12px;color:var(--mute)}.cal .today .d{color:var(--bg);background:var(--acc);padding:0 6px;border-radius:99px}
+.cal .out{background:var(--soft)}
+.ev{display:block;font-size:11px;line-height:1.3;margin-top:4px;padding:2px 5px;border-left:2px solid var(--mute);background:var(--soft);overflow-wrap:anywhere;cursor:pointer;all:unset;display:block;margin-top:4px;padding:2px 5px;font-size:11px;line-height:1.3;border-left:2px solid var(--mute);background:var(--soft);overflow-wrap:anywhere;cursor:pointer;width:calc(100% - 7px)}
+.ev.Publicado{border-color:var(--ok)}.ev.Programado,.ev.Aprovado{border-color:var(--info)}.ev.late{border-color:var(--bad)}.ev.Revisar{border-color:var(--warn)}
+.sto{font-size:11px;color:var(--mute);margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.detail{border:1px solid var(--line);padding:16px;margin-top:20px;background:var(--soft)}
+.detail h3{margin:0 0 4px;font-size:17px;font-weight:400}
+.detail p{margin:8px 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.detail .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.pill{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.s-Publicado{color:var(--ok)}.s-Programado,.s-Aprovado{color:var(--info)}.s-Revisar{color:var(--warn)}.s-late{color:var(--bad)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-weight:400;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.w{min-width:240px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:28px 24px;margin-bottom:36px}
+.kpi b{display:block;font-size:32px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mute);display:block}
+.up{color:var(--ok)}.dn{color:var(--bad)}.kpi em{font-style:normal;font-size:12px;margin-left:6px}
+.recs{padding:0;list-style:none;margin:0}.recs li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:28px 1fr;gap:8px}
+.recs small{display:block;color:var(--mute);font-size:12px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+@media (max-width:560px){.cal>div{min-height:60px;padding:3px}.ev{font-size:0!important;padding:0!important;height:6px}.sto{font-size:10px}}
+.hero{padding:8px 0 28px}.hero p{max-width:60ch;color:var(--mute);margin:8px 0 0}
+.cta{border:1px solid var(--line);padding:20px;margin-top:40px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.cta b{font-weight:400;font-size:17px}.cta span{color:var(--mute);font-size:13px}
+.pill.s-Agendar{color:var(--warn)}.s-Produção{color:var(--mute)}.ev.Agendar{border-color:var(--warn)}.ev.Produção{border-color:var(--mute)}
+</style>
+<div class="wrap">
+<div class="brand">Noiré · Área do cliente</div>
+<div class="hero"><h1>Uni SushiYa</h1><p>Acompanhe o que foi publicado, o que vem pela frente e como o perfil @unisushiya está indo. Atualizado todos os dias pela Noiré.</p></div>
+<nav role="tablist" id="tabs">
+ <button role="tab" data-t="cal" aria-selected="true">Calendário</button>
+ <button role="tab" data-t="posts" aria-selected="false">Publicações</button>
+ <button role="tab" data-t="rel" aria-selected="false">Resultados</button>
+</nav>
+<div id="cal">
+ <div class="alerts" id="alerts"></div>
+ <div class="row"><h2 id="mes" style="margin:0"></h2><div class="chips" id="meses"></div></div>
+ <div class="cal" id="grid"></div>
+ <div class="legend"><span><i style="background:var(--ok)"></i>Publicado</span><span><i style="background:var(--info)"></i>Programado</span><span><i style="background:var(--mute)"></i>Em produção</span><span><i style="background:var(--warn)"></i>A reagendar</span></div>
+ <div class="detail" id="det" hidden></div>
+</div>
+<div id="posts" hidden><div class="chips" id="filters" style="margin-bottom:16px"></div><div class="tbl"><table id="ptbl"></table></div></div>
+<div id="rel" hidden><h2 id="per"></h2><div class="kpis" id="kpis"></div><section><h2>Conteúdos mais vistos</h2><div class="tbl"><table id="top"></table></div></section></div>
+<div class="cta"><div><b>Quer um painel assim para o seu restaurante?</b><br><span>A Noiré planeja, produz e acompanha o conteúdo do seu perfil.</span></div><a href="https://www.instagram.com/noire.comm/" target="_blank" rel="noopener">@noire.comm no Instagram</a></div>
+<footer>Noiré Comunicação · atualizado em <span id="upd"></span></footer>
+</div>
+<script>
+const D={"posts": [{"d": "2026-11-14", "f": "Carrossel (7)", "t": "Como nasce um maki na Uni", "s": "Publicado", "txt": "COMO NASCE UM MAKI NA UNI. Do arroz ao corte, em cinco passos. Passos: o arroz, o peixe, o enrolar, o fechamento, o ponto final. Fecha com: Feito na hora, à sua frente.", "ig": "https://www.instagram.com/p/DfvHyWBgvpf/"}, {"d": "2026-11-16", "f": "Carrossel (5)", "t": "Nigiri, sashimi ou maki?", "s": "Publicado", "txt": "NIGIRI, SASHIMI OU MAKI? Slides: Sashimi, Nigiri, Maki. Fecha com: Qual é o seu? No balcão da Uni, você experimenta os três.", "ig": "https://www.instagram.com/p/Df0OwBtFmj1/"}, {"d": "2026-11-18", "f": "Carrossel (5)", "t": "Como aproveitar o balcão", "s": "Publicado", "txt": "COMO APROVEITAR O BALCÃO. 01 Do leve ao gorduroso. 02 Pouco shoyu. 03 Coma com as mãos. 04 Gari para limpar.", "ig": "https://www.instagram.com/p/Df4glipDalX/"}, {"d": "2026-11-20", "f": "Carrossel (4)", "t": "O que é um sushiya?", "s": "Publicado", "txt": "O QUE É UM SUSHIYA? Ya significa casa. Um ofício, um foco. Essa é a Uni: experiência japonesa de verdade em Vitória.", "ig": "https://www.instagram.com/p/Df92awyjC4E/"}, {"d": "2026-11-22", "f": "Foto", "t": "Wasabi de verdade", "s": "Agendar", "txt": "WASABI. Pouco, e direto no peixe.", "ig": ""}, {"d": "2026-11-23", "f": "Carrossel (5)", "t": "Anatomia do atum", "s": "Agendar", "txt": "ANATOMIA DO ATUM. Akami, chutoro e otoro: o que muda em cada corte. Slides: Akami, Chutoro, Otoro. Fecha com: No balcão da Uni, pergunte ao Danilo qual corte está na casa.", "ig": ""}, {"d": "2026-11-23", "f": "Carrossel (3)", "t": "Oshizushi, o sushi prensado", "s": "Publicado", "txt": "OSHIZUSHI. Sushi prensado, herança de Osaka.", "ig": "https://www.instagram.com/p/DgGV6ovDBkw/"}, {"d": "2026-11-23", "f": "Foto", "t": "Oshizushi em detalhe (shokunin)", "s": "Publicado", "txt": "Sem texto na arte.", "ig": "https://www.instagram.com/p/DgGV6ovDBkw/"}, {"d": "2026-11-24", "f": "Foto", "t": "Hashi levantando fatia de salmão", "s": "Agendar", "txt": "só foto", "ig": ""}, {"d": "2026-11-25", "f": "Foto", "t": "Bluefin, sabor primeiro", "s": "Agendar", "txt": "BLUEFIN, SABOR PRIMEIRO. Cor viva, brilho e firmeza em cada corte.", "ig": ""}, {"d": "2026-11-26", "f": "Foto", "t": "Chef servindo", "s": "Agendar", "txt": "DA MÃO DO ITAMAE", "ig": ""}, {"d": "2026-11-26", "f": "Foto", "t": "Quem corta é quem serve", "s": "Publicado", "txt": "QUEM CORTA É QUEM SERVE. No balcão, o itamae prepara e entrega cada peça.", "ig": "https://www.instagram.com/p/DgNXMv7HN5w/"}, {"d": "2026-11-26", "f": "Foto", "t": "O gesto", "s": "Publicado", "txt": "O GESTO. Anos de prática em poucos segundos de movimento.", "ig": "https://www.instagram.com/p/DgNXMv7HN5w/"}, {"d": "2026-11-28", "f": "Foto", "t": "Sashimi de atum na mesa", "s": "Agendar", "txt": "só foto", "ig": ""}, {"d": "2026-12-01", "f": "Carrossel (5)", "t": "Chirashi do cardápio", "s": "Publicado", "txt": "Slide 1: CHIRASHI. Arroz e peixe, espalhados na tigela. Slide 2: O NOME. Chirashi significa sushi espalhado. Slide 3: O QUE VAI NA TIGELA. Atum, shiso, wasabi e gengibre. Slide 4: O PEIXE. Hon-maguro, o atum bluefin, em fatias. Slide 5: NO CARDÁPIO DA UNI. Seg a sáb, 18h às 22h. Delivery no link da bio.", "ig": "https://www.instagram.com/p/Dga5S6zDbNV/"}, {"d": "2026-12-01", "f": "Foto", "t": "Dois nigiri de peixe branco", "s": "Agendar", "txt": "SHARI E NETA", "ig": ""}, {"d": "2026-12-03", "f": "Foto", "t": "Textura", "s": "Programado", "txt": "TEXTURA. Cada veio conta a história do corte.", "ig": ""}, {"d": "2026-12-03", "f": "Foto", "t": "Oshizushi", "s": "Produção", "txt": "só foto", "ig": ""}, {"d": "2026-12-05", "f": "Foto", "t": "Prato preto com nigiri", "s": "Produção", "txt": "KODAWARI", "ig": ""}, {"d": "2026-12-06", "f": "Foto", "t": "Fachada, endereço e horário", "s": "Programado", "txt": "UNI SUSHIYA. R. Eugênio Netto, 297, L1, Praia do Canto. 18h às 22h, por ordem de chegada. Delivery no link da bio.", "ig": ""}, {"d": "2026-12-06", "f": "Carrossel (5)", "t": "Abertura de domingo no almoço", "s": "Produção", "txt": "Slide 1: A UNI ABRE NO DOMINGO. Pela primeira vez, no almoço. Slide 2: PELA PRIMEIRA VEZ. O balcão da Uni abre no domingo, para o almoço. Slide 3: DAS [00H] ÀS [00H]. Horário do almoço de domingo. Slide 4: SUSHI FEITO À MÃO, À SUA FRENTE. No balcão, por ordem de chegada. Slide 5: TE ESPERAMOS NO DOMINGO. R. Eugênio Netto, 297, L1, Praia do Canto. Delivery no link da bio.", "ig": ""}, {"d": "2026-12-07", "f": "Carrossel (5)", "t": "Mitos do sushi", "s": "Programado", "txt": "MITOS DO SUSHI. Sushi não é peixe cru. Wasabi fora do shoyu. O arroz é a alma. Dúvida? Pergunte no balcão.", "ig": ""}, {"d": "2026-12-08", "f": "Foto", "t": "Sashimi e nigiri vistos de cima", "s": "Produção", "txt": "só foto", "ig": ""}, {"d": "2026-12-09", "f": "Foto", "t": "Salmão, corte do dia", "s": "Produção", "txt": "SALMÃO, CORTE DO DIA. Brilho e maciez em cada fatia.", "ig": ""}, {"d": "2026-12-10", "f": "Foto", "t": "Nigiri de chutoro (só a foto)", "s": "Produção", "txt": "Sem texto na arte. Só a foto e o hanko.", "ig": ""}, {"d": "2026-12-10", "f": "Foto", "t": "Atum sobre shiso", "s": "Produção", "txt": "UMAMI", "ig": ""}, {"d": "2026-12-11", "f": "Carrossel (4)", "t": "Menu para 2", "s": "Produção", "txt": "MONTE A NOITE PARA DOIS. Sashimi para abrir. Nigiri para seguir. Menus para 2 no link.", "ig": ""}, {"d": "2026-12-12", "f": "Foto", "t": "Fatias de peixe na tábua", "s": "Produção", "txt": "só foto", "ig": ""}, {"d": "2026-12-13", "f": "Foto", "t": "Dezembro na Uni", "s": "Produção", "txt": "DEZEMBRO NO BALCÃO. Danilo monta cada peça na sua frente, das 18h às 22h.", "ig": ""}, {"d": "2026-12-14", "f": "Foto", "t": "Sashimi de atum (kodawari)", "s": "Produção", "txt": "SASHIMI DE ATUM. Hon-maguro sobre shiso. Corte limpo, nada a mais.", "ig": ""}, {"d": "2026-12-15", "f": "Foto", "t": "Travessa de sashimi e nigiri", "s": "Produção", "txt": "NO CENTRO DA MESA", "ig": ""}, {"d": "2026-12-16", "f": "Foto", "t": "Sashimi de salmão (shun)", "s": "Produção", "txt": "Sem texto na arte.", "ig": ""}, {"d": "2026-12-17", "f": "Foto", "t": "Oshizushi e salmão na mesa", "s": "Produção", "txt": "só foto", "ig": ""}, {"d": "2026-12-18", "f": "Carrossel (3)", "t": "Ichigo ichie e omotenashi à mesa", "s": "Produção", "txt": "Slide 1: ICHIGO ICHIE. Um encontro, uma única vez. Slide 2: POUCO SHOYU. O peixe é quem conduz o prato. Slide 3: OMOTENASHI. Receber de coração, antes mesmo de ser pedido.", "ig": ""}, {"d": "2026-12-19", "f": "Foto", "t": "Salmão de perto", "s": "Produção", "txt": "USUZUKURI", "ig": ""}, {"d": "2026-12-23", "f": "Foto", "t": "Yanagiba, a faca do sashimi", "s": "Produção", "txt": "YANAGIBA. A faca longa do sashimi. Um corte, um gesto.", "ig": ""}, {"d": "2026-12-25", "f": "Carrossel (3)", "t": "Hon-maguro e shun", "s": "Produção", "txt": "Slide 1: HON-MAGURO. O atum bluefin do nosso sashimi. Slide 2: sem texto. Slide 3: SHUN. O instante em que o ingrediente está no auge.", "ig": ""}, {"d": "2026-12-27", "f": "Foto", "t": "Nigiri e a herança de Edo", "s": "Programado", "txt": "NIGIRI. Arroz e peixe, uma peça por vez.", "ig": ""}, {"d": "2026-12-28", "f": "Foto", "t": "Oshizushi e o conceito de ma", "s": "Produção", "txt": "Sem texto na arte.", "ig": ""}, {"d": "2026-12-30", "f": "Foto", "t": "Kiri-tsuke, o corte do peixe", "s": "Produção", "txt": "KIRI-TSUKE. Cortar bem é um ofício de anos.", "ig": ""}, {"d": "2027-01-01", "f": "Foto", "t": "Wabi-sabi e a cerâmica", "s": "Produção", "txt": "Sem texto na arte.", "ig": ""}, {"d": "2027-01-03", "f": "Carrossel (2)", "t": "Menu para 2 e a mesa compartilhada", "s": "Produção", "txt": "Slide 1: MENU PARA 2. Dividir a mesa também é tradição. Slide 2: sem texto.", "ig": ""}, {"d": "2027-01-04", "f": "Foto", "t": "Hashi e etiqueta", "s": "Produção", "txt": "HASHI. O primeiro gesto de quem senta ao balcão.", "ig": ""}, {"d": "2027-01-06", "f": "Foto", "t": "No balcão (omotenashi)", "s": "Produção", "txt": "NO BALCÃO. Servir pensando em quem está à frente.", "ig": ""}, {"d": "2027-01-08", "f": "Foto", "t": "Maguro e shiso (chirashi do Danilo)", "s": "Produção", "txt": "MAGURO E SHISO. A dupla que sustenta o chirashi do Danilo.", "ig": ""}, {"d": "2027-01-10", "f": "Foto", "t": "Itadakimasu e gochisousama", "s": "Produção", "txt": "Sem texto na arte.", "ig": ""}], "metr": [{"k": "Visualizações", "v": "41.607 (100% orgânico, 0 de anúncios)", "dl": "+4,3%"}, {"k": "Visualizadores (contas únicas)", "v": "3.817", "dl": "+22,1%"}, {"k": "Visualizações de seguidores", "v": "68,0%", "dl": "+19,9%"}, {"k": "Visualizações de não seguidores", "v": "32,0%", "dl": "-26,1%"}, {"k": "Interações com o conteúdo", "v": "770 (80% seguidores, 20% não seguidores)", "dl": "+10%"}, {"k": "Visitas ao perfil", "v": "2,4 mil", "dl": "-11,8%"}, {"k": "Seguidores novos", "v": "238", "dl": "-13,8%"}, {"k": "Deixaram de seguir", "v": "145", "dl": "-40,6%"}, {"k": "Conversas iniciadas", "v": "42 (22 novos contatos, +37,5%)", "dl": "-8,7%"}, {"k": "Taxa de resposta nas conversas", "v": "48,8%", "dl": "-24,3%"}, {"k": "Pedidos criados", "v": "0 (o delivery é no Takeat, fora do Instagram)", "dl": "0%"}], "top": [{"n": "1", "c": "Pescados capixabas: o valor do mar começa em quem o conhece (Danilo)"}, {"n": "2", "c": "O que é Uni Sushiya (apresentação)"}, {"n": "3", "c": "Nigiri, sashimi ou maki?"}, {"n": "4", "c": "Chirashi é uma tigela..."}, {"n": "5", "c": "Oshizushi significa..."}], "per": "Insights do @unisushiya, 2/nov a 1/dez/2026"};
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const HOJE="2026-12-02";
+const MES={"2026-11":"novembro 2026","2026-12":"dezembro 2026","2027-01":"janeiro 2027"};
+const br=i=>i.split("-").reverse().join("/");
+$("upd").textContent=br(HOJE);
+function link(u,x){if(!/^https?:\/\//.test(u))return null;const a=el("a",null,x);a.href=u;a.target="_blank";a.rel="noopener";return a}
+let mes="2026-12";
+const mc=$("meses");Object.keys(MES).forEach(k=>{const b=el("button","chip",MES[k]);b.dataset.m=k;b.onclick=()=>{mes=k;drawCal()};mc.append(b)});
+function drawCal(){
+ $("mes").textContent=MES[mes];mc.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mes));
+ const [y,m]=mes.split("-").map(Number),g=$("grid");g.replaceChildren();
+ ["dom","seg","ter","qua","qui","sex","sáb"].forEach(n=>g.append(el("div","dow",n)));
+ const first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
+ for(let i=0;i<first;i++)g.append(el("div","out"));
+ for(let d=1;d<=days;d++){const iso=mes+"-"+String(d).padStart(2,"0"),c=el("div",iso===HOJE?"today":"");c.append(el("span","d",d));
+  D.posts.filter(p=>p.d===iso).forEach(p=>{const b=el("button","ev "+p.s,p.t);b.onclick=()=>show(p);c.append(b)});
+  g.append(c)}
+}
+function show(p){const e=$("det");e.hidden=false;e.replaceChildren();
+ e.append(el("div","k",br(p.d)+" · "+p.f),el("h3",null,p.t),el("div","pill s-"+p.s,p.s));
+ if(p.txt&&p.txt!=="Sem texto na arte."&&p.txt!=="só foto")e.append(el("div","k","Texto na arte"),el("p",null,p.txt));
+ const a=link(p.ig,"Ver no Instagram");if(a){const l=el("p");l.append(a);e.append(l)}e.scrollIntoView({block:"nearest"})}
+const A=$("alerts");
+[[D.posts.filter(p=>p.s==="Publicado").length,"publicações no ar"],
+ [D.posts.filter(p=>p.s==="Programado").length,"programadas"],
+ [D.posts.filter(p=>p.s==="Produção").length,"em produção"],
+ [D.posts.filter(p=>p.d>=HOJE).length,"previstas daqui para frente"]].forEach(([n,l])=>{const s=el("div","stat");s.append(el("b",null,n),el("span",null,l));A.append(s)});
+drawCal();
+let fp="Todas";
+function drawPosts(){const t=$("ptbl");t.replaceChildren();const h=t.insertRow();["Data","Formato","Tema","Situação",""].forEach(x=>h.append(Object.assign(document.createElement("th"),{textContent:x})));
+ D.posts.filter(p=>fp==="Todas"||p.s===fp).forEach(p=>{const r=t.insertRow();[br(p.d),p.f,p.t].forEach((x,i)=>{const c=r.insertCell();c.textContent=x;if(i===2)c.className="w"});
+  r.insertCell().append(el("span","pill s-"+p.s,p.s));const l=r.insertCell();const a=link(p.ig,"Instagram");if(a)l.append(a)});
+ $("filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===fp))}
+["Todas","Publicado","Programado","Produção","Agendar"].forEach(k=>{const b=el("button","chip",{Produção:"Em produção",Agendar:"A reagendar"}[k]||k);b.dataset.f=k;b.onclick=()=>{fp=k;drawPosts()};$("filters").append(b)});drawPosts();
+$("per").textContent=D.per;
+D.metr.filter(m=>!/Pedidos|Taxa de resposta|Conversas|Deixaram/.test(m.k)).forEach(m=>{const k=el("div","kpi");const v=m.v.match(/^([^(]+)(\(.*\))?$/);const b=el("b",null,v[1].trim());
+ if(m.dl&&m.dl!=="0%"){b.append(el("em",m.dl.startsWith("-")?"dn":"up",m.dl))}
+ k.append(b,el("span",null,m.k));if(v[2])k.append(el("span",null,v[2].slice(1,-1)));$("kpis").append(k)});
+const t=$("top"),h=t.insertRow();["#","Conteúdo"].forEach(x=>h.append(Object.assign(document.createElement("th"),{textContent:x})));
+D.top.forEach(r=>{const w=t.insertRow();[r.n,r.c].forEach(x=>w.insertCell().textContent=x)});
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+ ["cal","posts","rel"].forEach(id=>$(id).hidden=id!==b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}});
+const hs=location.hash.slice(1);if(["posts","rel"].includes(hs))document.querySelector('#tabs [data-t="'+hs+'"]').click();
+</script>
